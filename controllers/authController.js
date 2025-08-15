@@ -1,7 +1,7 @@
+const nodemailer = require("nodemailer");
 const { User } = require("../models");
 const bcrypt = require("bcrypt");
 const jwt = require("jsonwebtoken");
-const transporter = require("../config/email");
 const { v4: uuidv4 } = require("uuid");
 
 exports.register = async (req, res) => {
@@ -26,30 +26,30 @@ exports.register = async (req, res) => {
 
     const token = jwt.sign({ id: user.id }, process.env.JWT_SECRET, { expiresIn: '1d' });
 
-    const transporter = nodemailer.createTransport({
-      host: process.env.SMTP_HOST,
-      port: process.env.SMTP_PORT,
-      secure: false,
-      auth: {
-        user: process.env.SMTP_USER,
-        pass: process.env.SMTP_PASS
-      }
-    });
+    // const transporter = nodemailer.createTransport({
+    //   host: process.env.SMTP_HOST,
+    //   port: process.env.SMTP_PORT,
+    //   secure: false,
+    //   auth: {
+    //     user: process.env.SMTP_USER,
+    //     pass: process.env.SMTP_PASS
+    //   }
+    // });
 
     const verificationLink = `${process.env.APP_URL}/auth/verify/${token}`;
 
-    await transporter.sendMail({
-      from: process.env.SMTP_USER,
-      to: email,
-      subject: 'Verify your account',
-      html: `
-        <h3>Welcome to FiQha App</h3>
-        <p>Click the link below to verify your email:</p>
-        <p><a href="${verificationLink}" style="color: blue;">Verify Email</a></p>
-        <p>Or copy this link into your browser:</p>
-        <p>${verificationLink}</p>
-      `
-    });
+    // await transporter.sendMail({
+    //   from: process.env.SMTP_USER,
+    //   to: email,
+    //   subject: 'Verify your account',
+    //   html: `
+    //     <h3>Welcome to FiQha App</h3>
+    //     <p>Click the link below to verify your email:</p>
+    //     <p><a href="${verificationLink}" style="color: blue;">Verify Email</a></p>
+    //     <p>Or copy this link into your browser:</p>
+    //     <p>${verificationLink}</p>
+    //   `
+    // });
 
     res.json({ message: 'Registration successful, check your email' });
 
