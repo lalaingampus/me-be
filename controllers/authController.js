@@ -1,18 +1,15 @@
-const nodemailer = require("nodemailer");
 const { User } = require("../models");
 const bcrypt = require("bcrypt");
 const jwt = require("jsonwebtoken");
-const { v4: uuidv4 } = require("uuid");
+// const nodemailer = require("nodemailer"); // aktifkan kalau pakai SMTP
 
 exports.register = async (req, res) => {
   try {
-    const { name, email, password } = req.body;
+    const { name, email, password, tanggalLahir } = req.body;
 
     const existingUser = await User.findOne({ where: { email } });
     if (existingUser) {
-      return res.status(400).json({
-        message: 'Email sudah terdaftar, silakan login atau gunakan email lain.'
-      });
+      return res.status(400).json({ message: "Email sudah terdaftar" });
     }
 
     const hashedPassword = await bcrypt.hash(password, 10);
@@ -20,66 +17,67 @@ exports.register = async (req, res) => {
     const user = await User.create({
       name,
       email,
-      password: hashedPassword,
-      isVerified: false
+      password_hash: hashedPassword,
+      tanggalLahir,
+      is_verified: false
     });
 
-    const token = jwt.sign({ id: user.id }, process.env.JWT_SECRET, { expiresIn: '1d' });
+    const token = jwt.sign({ id: user.id }, process.env.JWT_SECRET, { expiresIn: "1d" });
 
-    // const transporter = nodemailer.createTransport({
-    //   host: process.env.SMTP_HOST,
-    //   port: process.env.SMTP_PORT,
-    //   secure: false,
-    //   auth: {
-    //     user: process.env.SMTP_USER,
-    //     pass: process.env.SMTP_PASS
-    //   }
-    // });
+    res.status(201).json({
+      message: "Registration successful",
+      token,
+      user: {
+        id: user.id,
+        name: user.name,
+        email: user.email,
+        tanggalLahir: user.tanggalLahir
+      }
+    });
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+};
 
-    const verificationLink = `${process.env.APP_URL}/auth/verify/${token}`;
+exports.login = async (req, res) => {
+  try {
+    const { email, password } = req.body;
+    const user = await User.findOne({ where: { email } });
+    if (!user) return res.status(404).json({ message: "User not found" });
 
-    // await transporter.sendMail({
-    //   from: process.env.SMTP_USER,
-    //   to: email,
-    //   subject: 'Verify your account',
-    //   html: `
-    //     <h3>Welcome to FiQha App</h3>
-    //     <p>Click the link below to verify your email:</p>
-    //     <p><a href="${verificationLink}" style="color: blue;">Verify Email</a></p>
-    //     <p>Or copy this link into your browser:</p>
-    //     <p>${verificationLink}</p>
-    //   `
-    // });
+    const match = await bcrypt.compare(password, user.password_hash);
+    if (!match) return res.status(400).json({ message: "Invalid password" });
 
-    res.json({ message: 'Registration successful, check your email' });
+    const token = jwt.sign({ id: user.id }, process.env.JWT_SECRET, { expiresIn: "7d" });
 
+    res.json({
+      message: "Login successful",
+      token,
+      user: {
+        id: user.id,
+        name: user.name,
+        email: user.email,
+        tanggalLahir: user.tanggalLahir
+      }
+    });
   } catch (err) {
     res.status(500).json({ error: err.message });
   }
 };
 
 exports.verifyEmail = async (req, res) => {
-  const { token } = req.params;
-  const user = await User.findOne({ where: { verification_token: token } });
-  if (!user) return res.status(400).json({ message: "Invalid token" });
+  try {
+    const { token } = req.params;
+    const decoded = jwt.verify(token, process.env.JWT_SECRET);
 
-  user.is_verified = true;
-  user.verification_token = null;
-  await user.save();
+    const user = await User.findByPk(decoded.id);
+    if (!user) return res.status(400).json({ message: "Invalid token" });
 
-  res.json({ message: "Email verified" });
-};
+    user.isVerified = true;
+    await user.save();
 
-exports.login = async (req, res) => {
-  const { email, password } = req.body;
-  const user = await User.findOne({ where: { email } });
-  if (!user) return res.status(404).json({ message: "User not found" });
-
-  const match = await bcrypt.compare(password, user.password_hash);
-  if (!match) return res.status(400).json({ message: "Invalid password" });
-
-//   if (!user.is_verified) return res.status(403).json({ message: "Email not verified" });
-
-  const token = jwt.sign({ id: user.id }, process.env.JWT_SECRET, { expiresIn: "7d" });
-  res.json({ token });
+    res.json({ message: "Email verified" });
+  } catch (err) {
+    res.status(400).json({ message: "Invalid or expired token" });
+  }
 };
