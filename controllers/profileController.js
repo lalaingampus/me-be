@@ -43,7 +43,7 @@ exports.updateProfile = async (req, res) => {
     }
 
     if (pin) {
-      if (pin.length !== 6 || isNaN(pin)) {
+      if (pin.length !== 5 || isNaN(pin)) {
         return res.status(400).json({ message: 'Pin must be 6 digits' });
       }
       user.pin = pin;
