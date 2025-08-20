@@ -13,13 +13,23 @@ const swaggerOptions = {
   definition: {
     openapi: "3.0.0",
     info: {
-      title: "FiQha API",
+      title: "Fiqha API",
       version: "1.0.0",
       description: "API Dokumentasi FiQha App",
     },
     servers: [
       { url: "http://localhost:3000" }
     ],
+    components: {
+      securitySchemes: {
+        bearerAuth: {
+          type: "http",
+          scheme: "bearer",
+          bearerFormat: "JWT",
+          description: "Masukkan token JWT dengan format: Bearer <token>",
+        }
+      }
+    }
   },
   apis: ["./routes/*.js"]
 };
@@ -28,6 +38,7 @@ app.use("/api-docs", swaggerUi.serve, swaggerUi.setup(swaggerDocs));
 
 app.use("/auth", require("./routes/auth"));
 app.use("/menstrual", require("./routes/menstrual"));
+app.use('/profile', require("./routes/profile"));
 // app.use("/users", require("./routes/user"));
 
 sequelize.authenticate().then(() => console.log("DB connected"));

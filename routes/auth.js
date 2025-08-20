@@ -35,7 +35,7 @@ const authController = require("../controllers/authController");
  *                 example: sts@example.com
  *               password:
  *                 type: string
- *                 example: mysecretpassword
+ *                 example: 123456
  *               tanggalLahir:
  *                 type: string
  *                 format: date
@@ -66,7 +66,7 @@ router.post("/register", authController.register);
  *             properties:
  *               email:
  *                 type: string
- *                 example: rizky@example.com
+ *                 example: sts@example.com
  *               password:
  *                 type: string
  *                 example: 123456

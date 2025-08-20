@@ -22,10 +22,6 @@ module.exports = {
         type: Sequelize.STRING,
         allowNull: false
       },
-      tanggalLahir: {
-        type: Sequelize.DATEONLY,
-        allowNull: false
-      },
       google_id: {
         type: Sequelize.STRING,
         allowNull: true
@@ -37,6 +33,27 @@ module.exports = {
       verification_token: {
         type: Sequelize.STRING,
         allowNull: true
+      },
+      is_deleted: {
+        type: Sequelize.BOOLEAN,
+        defaultValue: false,
+      },
+      deleted_by: {
+        type: Sequelize.INTEGER,
+        allowNull: true,
+        references: {
+          model: 'Users',
+          key: 'id'
+        },
+        onDelete: 'SET NULL'
+      },
+      pin: {
+        type: Sequelize.STRING(6),
+        allowNull: true,
+        validate: {
+          len: [6, 6],
+          isNumeric: true
+        }
       },
       createdAt: {
         allowNull: false,

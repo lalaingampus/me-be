@@ -1,7 +1,6 @@
-const { User } = require("../models");
+const { User, Profile } = require("../models");
 const bcrypt = require("bcrypt");
 const jwt = require("jsonwebtoken");
-// const nodemailer = require("nodemailer"); // aktifkan kalau pakai SMTP
 
 exports.register = async (req, res) => {
   try {
@@ -18,8 +17,12 @@ exports.register = async (req, res) => {
       name,
       email,
       password_hash: hashedPassword,
-      tanggalLahir,
       is_verified: false
+    });
+
+    await Profile.create({
+      user_id: user.id,
+      tanggalLahir
     });
 
     const token = jwt.sign({ id: user.id }, process.env.JWT_SECRET, { expiresIn: "1d" });
@@ -31,7 +34,6 @@ exports.register = async (req, res) => {
         id: user.id,
         name: user.name,
         email: user.email,
-        tanggalLahir: user.tanggalLahir
       }
     });
   } catch (err) {
@@ -48,6 +50,12 @@ exports.login = async (req, res) => {
     const match = await bcrypt.compare(password, user.password_hash);
     if (!match) return res.status(400).json({ message: "Invalid password" });
 
+    // if (!user.is_verified) {
+    //   return res.status(403).json({ message: "Please verify your email before logging in" });
+    // }
+
+    const profile = await Profile.findOne({ where: { user_id: user.id } });
+
     const token = jwt.sign({ id: user.id }, process.env.JWT_SECRET, { expiresIn: "7d" });
 
     res.json({
@@ -57,7 +65,7 @@ exports.login = async (req, res) => {
         id: user.id,
         name: user.name,
         email: user.email,
-        tanggalLahir: user.tanggalLahir
+        tanggalLahir: profile ? profile.tanggalLahir : null
       }
     });
   } catch (err) {
@@ -73,7 +81,7 @@ exports.verifyEmail = async (req, res) => {
     const user = await User.findByPk(decoded.id);
     if (!user) return res.status(400).json({ message: "Invalid token" });
 
-    user.isVerified = true;
+    // user.is_verified = true;
     await user.save();
 
     res.json({ message: "Email verified" });

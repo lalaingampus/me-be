@@ -10,7 +10,12 @@ module.exports = {
         type: Sequelize.INTEGER
       },
       user_id: {
-        type: Sequelize.INTEGER
+        type: Sequelize.INTEGER,
+        references: {
+          model: 'Users',
+          key: 'id'
+        },
+        allowNull: false
       },
       avg_period_duration: {
         type: Sequelize.INTEGER
@@ -27,6 +32,7 @@ module.exports = {
         type: Sequelize.DATE
       }
     });
+    await queryInterface.addIndex('MenstrualTrackers', ['user_id']);
   },
   async down(queryInterface, Sequelize) {
     await queryInterface.dropTable('MenstrualTrackers');
