@@ -14,7 +14,7 @@ exports.getProfile = async (req, res) => {
       where: { user_id: userId },
       include: {
         model: User,
-        attributes: ['name', 'email']
+        attributes: ['name', 'email', 'pin']
       }
     });
 
