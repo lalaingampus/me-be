@@ -141,6 +141,7 @@ exports.updateProfile = async (req, res) => {
 exports.deleteProfile = async (req, res) => {
   try {
     const { userId } = req.params;
+    const { keluhan } = req.body; // ambil keluhan dari request body
 
     if (!req.user) {
       return res.status(401).json({ message: "User not authenticated" });
@@ -150,25 +151,30 @@ exports.deleteProfile = async (req, res) => {
       return res.status(403).json({ message: "You are not authorized to delete this profile" });
     }
 
-    // Cari user berdasarkan userId
+    // Cari user
     const user = await User.findByPk(userId);
-    console.log("User found: ", user);
-
     if (!user) {
       return res.status(404).json({ message: "User not found" });
     }
 
-    // Soft delete pada User
+    // Soft delete user
     user.is_deleted = true;
     user.deleted_by = req.user.id;
-
-    console.log("Before Save: ", user);
     await user.save();
 
-    const updatedUser = await User.findByPk(userId);
-    console.log("After Save: ", updatedUser);
+    // Cari profile user
+    const profile = await Profile.findOne({ where: { user_id: userId } });
+    if (profile) {
+      if (keluhan) {
+        profile.keluhan = keluhan; // simpan keluhan dari input user
+        await profile.save();
+      }
+    }
 
-    res.json({ message: "User deleted successfully"});
+    res.json({ 
+      message: "User deleted successfully",
+      keluhan: profile ? profile.keluhan : null
+    });
   } catch (err) {
     console.error(err);
     res.status(500).json({ error: err.message });

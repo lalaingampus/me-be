@@ -46,9 +46,14 @@ exports.login = async (req, res) => {
     const { email, password } = req.body;
     const user = await User.findOne({ where: { email } });
     if (!user) return res.status(404).json({ message: "User not found" });
+    
+    if (user.is_delete) {
+      return res.status(403).json({ message: "Akun sudah dinonaktifkan" });
+    }
 
     const match = await bcrypt.compare(password, user.password_hash);
     if (!match) return res.status(400).json({ message: "Invalid password" });
+
 
     // if (!user.is_verified) {
     //   return res.status(403).json({ message: "Please verify your email before logging in" });
