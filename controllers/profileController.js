@@ -30,7 +30,7 @@ exports.getProfile = async (req, res) => {
 
 exports.updateProfile = async (req, res) => {
   const { userId } = req.params;
-  const { name, pin, tanggalLahir, password } = req.body;
+  const { name, pin, tanggalLahir, password, keluhan } = req.body;
 
   try {
     const user = await User.findByPk(userId);
@@ -44,7 +44,7 @@ exports.updateProfile = async (req, res) => {
 
     if (pin) {
       if (pin.length !== 5 || isNaN(pin)) {
-        return res.status(400).json({ message: 'Pin must be 6 digits' });
+        return res.status(400).json({ message: 'Pin must be 5 digits' });
       }
       user.pin = pin;
     }
@@ -64,8 +64,14 @@ exports.updateProfile = async (req, res) => {
 
     if (tanggalLahir) {
       profile.tanggalLahir = tanggalLahir;
-      await profile.save();
+    
     }
+
+    if (keluhan) {
+      profile.keluhan = keluhan;
+    }
+
+    await profile.save();
 
     res.json({
       message: 'Profile updated successfully',
@@ -77,6 +83,7 @@ exports.updateProfile = async (req, res) => {
       },
       profile: {
         tanggalLahir: profile ? profile.tanggalLahir : null,
+        keluhan: profile ? profile.keluhan : null,
       },
     });
   } catch (err) {

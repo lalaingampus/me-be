@@ -18,6 +18,7 @@ module.exports = (sequelize, DataTypes) => {
     is_verified: DataTypes.BOOLEAN,
     verification_token: DataTypes.STRING,
     pin: DataTypes.INTEGER,
+    
     is_deleted: {
       type: DataTypes.BOOLEAN,
       defaultValue: false // Nilai default adalah false
