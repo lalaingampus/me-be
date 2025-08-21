@@ -30,7 +30,7 @@ exports.getProfile = async (req, res) => {
 
 exports.updateProfile = async (req, res) => {
   const { userId } = req.params;
-  const { name, pin, tanggalLahir, password, keluhan } = req.body;
+  const { name, pin, tanggalLahir, password, keluhan, intervalReminder, notifHaid, notifOvulation } = req.body;
 
   try {
     const user = await User.findByPk(userId);
@@ -69,6 +69,23 @@ exports.updateProfile = async (req, res) => {
 
     if (keluhan) {
       profile.keluhan = keluhan;
+    }
+
+    if (notifHaid) {
+      profile.notifHaid = notifHaid;
+    }
+
+    if (notifOvulation) {
+      profile.notifOvulation = notifOvulation;
+    }
+
+    if (intervalReminder) {
+      // Validasi biar cuma 10, 15, 20 yang boleh
+      const allowedIntervals = [10, 15, 20];
+      if (!allowedIntervals.includes(Number(intervalReminder))) {
+        return res.status(400).json({ message: 'Interval reminder harus 10, 15, atau 20 menit' });
+      }
+      profile.intervalReminder = intervalReminder;
     }
 
     await profile.save();
