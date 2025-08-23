@@ -22,10 +22,10 @@ exports.register = async (req, res) => {
         ? new Date(existingUser.otp_sent_at).getTime()
         : 0;
 
-      if (Date.now() - lastSent < 30 * 1000) {
+      if (Date.now() - lastSent < 2 * 60 * 1000) {
         return res
           .status(429)
-          .json({ message: "Tunggu 5 menit sebelum kirim OTP lagi" });
+          .json({ message: "Tunggu 2 menit sebelum kirim OTP lagi" });
       }
     }
 
@@ -50,7 +50,7 @@ exports.register = async (req, res) => {
 
     // 🔑 generate OTP
     const otp = Math.floor(100000 + Math.random() * 900000).toString();
-    const otpExpires = new Date(Date.now() + 30 * 1000);
+    const otpExpires = new Date(Date.now() + 2 * 60 * 1000);
     const now = new Date();
 
     await User.update(
@@ -80,7 +80,7 @@ exports.register = async (req, res) => {
                 ${otp}
               </div>
             </div>
-            <p>Kode ini hanya berlaku selama <b>5 menit</b>. Jangan bagikan kepada siapapun demi keamanan akun Anda.</p>
+            <p>Kode ini hanya berlaku selama <b>2 menit</b>. Jangan bagikan kepada siapapun demi keamanan akun Anda.</p>
             <p style="margin-top: 30px;">
               Barakallahu fiikum,<br>
               Tim Fiqha
@@ -210,7 +210,7 @@ exports.sendOtpForgotPassword = async (req, res) => {
 
     // generate OTP 6 digit
     const otp = Math.floor(100000 + Math.random() * 900000).toString();
-    const otpExpires = new Date(Date.now() + 5 * 60 * 1000);
+    const otpExpires = new Date(Date.now() + 2 * 60 * 1000);
 
     // simpan ke DB (update berdasarkan email)
     await User.update(
@@ -251,7 +251,7 @@ exports.sendOtpForgotPassword = async (req, res) => {
               </div>
             </div>
             
-            <p>Kode ini hanya berlaku selama <b>5 menit</b>. Jangan bagikan kepada siapapun demi keamanan akun Anda.</p>
+            <p>Kode ini hanya berlaku selama <b>2 menit</b>. Jangan bagikan kepada siapapun demi keamanan akun Anda.</p>
             
             <p style="margin-top: 30px;">
               Barakallahu fiikum,<br>
