@@ -1,25 +1,29 @@
-'use strict';
+"use strict";
 /** @type {import('sequelize-cli').Migration} */
 module.exports = {
   async up(queryInterface, Sequelize) {
-    await queryInterface.createTable('Users', {
+    await queryInterface.createTable("Users", {
       id: {
         allowNull: false,
         autoIncrement: true,
         primaryKey: true,
-        type: Sequelize.INTEGER
+        type: Sequelize.INTEGER,
       },
       name: {
         type: Sequelize.STRING,
-        allowNull: false
+        allowNull: false,
       },
       email: {
         type: Sequelize.STRING,
         allowNull: false,
-        unique: true
+        unique: true,
       },
-       otp_code: {
+      otp_code: {
         type: Sequelize.STRING,
+        allowNull: true,
+      },
+      otp_sent_at: {
+        type: Sequelize.DATE,
         allowNull: true,
       },
       otp_expires: {
@@ -28,19 +32,19 @@ module.exports = {
       },
       password_hash: {
         type: Sequelize.STRING,
-        allowNull: false
+        allowNull: false,
       },
       google_id: {
         type: Sequelize.STRING,
-        allowNull: true
+        allowNull: true,
       },
       is_verified: {
         type: Sequelize.BOOLEAN,
-        defaultValue: false
+        defaultValue: false,
       },
       verification_token: {
         type: Sequelize.STRING,
-        allowNull: true
+        allowNull: true,
       },
       is_deleted: {
         type: Sequelize.BOOLEAN,
@@ -50,32 +54,32 @@ module.exports = {
         type: Sequelize.INTEGER,
         allowNull: true,
         references: {
-          model: 'Users',
-          key: 'id'
+          model: "Users",
+          key: "id",
         },
-        onDelete: 'SET NULL'
+        onDelete: "SET NULL",
       },
       pin: {
         type: Sequelize.STRING(6),
         allowNull: true,
         validate: {
           len: [6, 6],
-          isNumeric: true
-        }
+          isNumeric: true,
+        },
       },
       createdAt: {
         allowNull: false,
         type: Sequelize.DATE,
-        defaultValue: Sequelize.fn('NOW')
+        defaultValue: Sequelize.fn("NOW"),
       },
       updatedAt: {
         allowNull: false,
         type: Sequelize.DATE,
-        defaultValue: Sequelize.fn('NOW')
-      }
+        defaultValue: Sequelize.fn("NOW"),
+      },
     });
   },
   async down(queryInterface, Sequelize) {
-    await queryInterface.dropTable('Users');
-  }
+    await queryInterface.dropTable("Users");
+  },
 };

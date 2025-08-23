@@ -22,6 +22,10 @@ module.exports = (sequelize, DataTypes) => {
         type: DataTypes.STRING,
         allowNull: true,
       },
+      otp_sent_at: {
+        type: DataTypes.DATE,
+        allowNull: true,
+      },
       otp_expires: {
         type: DataTypes.DATE,
         allowNull: true,

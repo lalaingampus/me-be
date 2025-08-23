@@ -8,36 +8,57 @@ exports.register = async (req, res) => {
   try {
     const { name, email, password, tanggalLahir } = req.body;
 
+    // cek user existing
     const existingUser = await User.findOne({ where: { email } });
+
     if (existingUser) {
-      return res.status(400).json({ message: "Email sudah terdaftar" });
+      // jika user sudah verified, langsung return error
+      if (existingUser.is_verified) {
+        return res.status(400).json({ message: "Email sudah terdaftar" });
+      }
+
+      // cek cooldown 5 menit untuk resend OTP
+      const lastSent = existingUser.otp_sent_at
+        ? new Date(existingUser.otp_sent_at).getTime()
+        : 0;
+
+      if (Date.now() - lastSent < 5 * 60 * 1000) {
+        return res
+          .status(429)
+          .json({ message: "Tunggu 5 menit sebelum kirim OTP lagi" });
+      }
     }
 
-    const hashedPassword = await bcrypt.hash(password, 10);
+    let user;
+    // jika user belum ada → buat baru
+    if (!existingUser) {
+      const hashedPassword = await bcrypt.hash(password, 10);
+      user = await User.create({
+        name,
+        email,
+        password_hash: hashedPassword,
+        is_verified: false,
+      });
 
-    const user = await User.create({
-      name,
-      email,
-      password_hash: hashedPassword,
-      is_verified: false,
-    });
+      await Profile.create({
+        user_id: user.id,
+        tanggalLahir,
+      });
+    } else {
+      user = existingUser; // pakai user lama jika belum verified
+    }
 
-    await Profile.create({
-      user_id: user.id,
-      tanggalLahir,
-    });
-
-    // 🔑 generate OTP setelah registrasi
+    // 🔑 generate OTP
     const otp = Math.floor(100000 + Math.random() * 900000).toString();
     const otpExpires = new Date(Date.now() + 5 * 60 * 1000);
+    const now = new Date();
 
     await User.update(
-      { otp_code: otp, otp_expires: otpExpires },
+      { otp_code: otp, otp_expires: otpExpires, otp_sent_at: now },
       { where: { email } }
     );
 
-    // kirim email OTP
-    const mailer = new Mail();
+    // HTML email OTP (satu versi untuk semua kasus)
     const mailOptions = {
       from: `"Fiqha" <${process.env.EMAIL_USERNAME || "noreply@fiqha.org"}>`,
       to: email,
@@ -48,11 +69,9 @@ exports.register = async (req, res) => {
             <h1 style="color: #e67e22;">Fiqha</h1>
             <h2 style="color: #2c3e50;">Kode OTP Verifikasi</h2>
           </div>
-          
           <div style="padding: 30px; background-color: white;">
             <p>Assalamu'alaikum ${email},</p>
             <p>Berikut adalah kode OTP Anda untuk verifikasi akun:</p>
-            
             <div style="text-align: center; margin: 30px 0;">
               <div style="background-color: #2ecc71; color: white; 
                           padding: 15px 30px; border-radius: 8px; 
@@ -61,9 +80,7 @@ exports.register = async (req, res) => {
                 ${otp}
               </div>
             </div>
-            
             <p>Kode ini hanya berlaku selama <b>5 menit</b>. Jangan bagikan kepada siapapun demi keamanan akun Anda.</p>
-            
             <p style="margin-top: 30px;">
               Barakallahu fiikum,<br>
               Tim Fiqha
@@ -73,6 +90,7 @@ exports.register = async (req, res) => {
       `,
     };
 
+    const mailer = new Mail();
     await mailer.transporter.sendMail(mailOptions);
 
     // buat JWT
@@ -83,6 +101,7 @@ exports.register = async (req, res) => {
     res.status(201).json({
       message: "Registration successful, OTP telah dikirim ke email Anda",
       token,
+      otp_sent_at: now,
       user: {
         id: user.id,
         name: user.name,
@@ -102,8 +121,13 @@ exports.verifyOtpAfterRegister = async (req, res) => {
     const user = await User.findOne({ where: { email } });
     if (!user) return res.status(404).json({ message: "User tidak ditemukan" });
 
-    if (String(user.otp_code) !== String(otp) || new Date(user.otp_expires).getTime() < Date.now()) {
-      return res.status(400).json({ message: "OTP tidak valid atau sudah kadaluarsa" });
+    if (
+      String(user.otp_code) !== String(otp) ||
+      new Date(user.otp_expires).getTime() < Date.now()
+    ) {
+      return res
+        .status(400)
+        .json({ message: "OTP tidak valid atau sudah kadaluarsa" });
     }
 
     // OTP valid → tandai user sudah verified
@@ -118,8 +142,6 @@ exports.verifyOtpAfterRegister = async (req, res) => {
     res.status(500).json({ message: "Terjadi kesalahan server" });
   }
 };
-
-
 
 exports.login = async (req, res) => {
   try {
@@ -288,4 +310,3 @@ exports.verifyOtpAndResetPassword = async (req, res) => {
     res.status(500).json({ message: "Terjadi kesalahan server" });
   }
 };
-
