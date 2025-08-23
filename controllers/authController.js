@@ -22,7 +22,7 @@ exports.register = async (req, res) => {
         ? new Date(existingUser.otp_sent_at).getTime()
         : 0;
 
-      if (Date.now() - lastSent < 5 * 60 * 1000) {
+      if (Date.now() - lastSent < 30 * 1000) {
         return res
           .status(429)
           .json({ message: "Tunggu 5 menit sebelum kirim OTP lagi" });
@@ -50,7 +50,7 @@ exports.register = async (req, res) => {
 
     // 🔑 generate OTP
     const otp = Math.floor(100000 + Math.random() * 900000).toString();
-    const otpExpires = new Date(Date.now() + 5 * 60 * 1000);
+    const otpExpires = new Date(Date.now() + 30 * 1000);
     const now = new Date();
 
     await User.update(
