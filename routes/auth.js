@@ -119,4 +119,66 @@ router.post("/login", authController.login);
  */
 router.get("/verify/:token", authController.verifyEmail);
 
+/**
+ * @swagger
+ * /auth/forgot-password-otp:
+ *   post:
+ *     summary: Kirim OTP ke email untuk reset password
+ *     tags: [Auth]
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         application/json:
+ *           schema:
+ *             type: object
+ *             required:
+ *               - email
+ *             properties:
+ *               email:
+ *                 type: string
+ *                 example: sts@example.com
+ *     responses:
+ *       200:
+ *         description: OTP terkirim ke email
+ *       404:
+ *         description: User tidak ditemukan
+ */
+router.post("/forgot-password-otp", authController.sendOtpForgotPassword);
+
+/**
+ * @swagger
+ * /auth/reset-password-otp:
+ *   post:
+ *     summary: Reset password menggunakan OTP
+ *     tags: [Auth]
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         application/json:
+ *           schema:
+ *             type: object
+ *             required:
+ *               - email
+ *               - otp
+ *               - newPassword
+ *             properties:
+ *               email:
+ *                 type: string
+ *                 example: sts@example.com
+ *               otp:
+ *                 type: string
+ *                 example: "482193"
+ *               newPassword:
+ *                 type: string
+ *                 example: "passwordBaru123"
+ *     responses:
+ *       200:
+ *         description: Password berhasil direset
+ *       400:
+ *         description: OTP salah atau expired
+ *       404:
+ *         description: User tidak ditemukan
+ */
+router.post("/reset-password-otp", authController.verifyOtpAndResetPassword);
+
 module.exports = router;

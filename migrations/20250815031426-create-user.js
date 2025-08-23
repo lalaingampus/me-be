@@ -18,6 +18,14 @@ module.exports = {
         allowNull: false,
         unique: true
       },
+       otp_code: {
+        type: Sequelize.STRING,
+        allowNull: true,
+      },
+      otp_expires: {
+        type: Sequelize.DATE,
+        allowNull: true,
+      },
       password_hash: {
         type: Sequelize.STRING,
         allowNull: false
