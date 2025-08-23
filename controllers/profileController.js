@@ -34,7 +34,6 @@ exports.updateProfile = async (req, res) => {
   const { userId } = req.params;
   const {
     name,
-    email,
     pin,
     tanggalLahir,
     password,
@@ -45,25 +44,17 @@ exports.updateProfile = async (req, res) => {
   } = req.body;
 
   try {
-    // 🔹 Cari user berdasarkan ID
     const user = await User.findByPk(userId);
     if (!user) {
       return res.status(404).json({ message: "User not found" });
     }
 
-    // 🔹 Update User
     if (name) {
       user.name = name;
     }
 
-    if (email && email !== user.email) {
-      const existingUser = await User.findOne({ where: { email } });
-      if (existingUser && existingUser.id !== user.id) {
-        return res
-          .status(400)
-          .json({ message: "Email sudah digunakan user lain" });
-      }
-      user.email = email;
+    if (req.body.email) {
+      user.email = req.body.email;
     }
 
     if (pin) {
@@ -80,32 +71,41 @@ exports.updateProfile = async (req, res) => {
 
     await user.save();
 
-    // 🔹 Cari profile
     const profile = await Profile.findOne({ where: { user_id: userId } });
+
     if (!profile) {
       return res.status(404).json({ message: "Profile not found" });
     }
 
-    // 🔹 Update Profile
-    if (tanggalLahir) profile.tanggalLahir = tanggalLahir;
-    if (keluhan) profile.keluhan = keluhan;
-    if (typeof notifHaid !== "undefined") profile.notifHaid = notifHaid;
-    if (typeof notifOvulation !== "undefined")
+    if (tanggalLahir) {
+      profile.tanggalLahir = tanggalLahir;
+    }
+
+    if (keluhan) {
+      profile.keluhan = keluhan;
+    }
+
+    if (notifHaid) {
+      profile.notifHaid = notifHaid;
+    }
+
+    if (notifOvulation) {
       profile.notifOvulation = notifOvulation;
+    }
 
     if (intervalReminder) {
+      // Validasi biar cuma 10, 15, 20 yang boleh
       const allowedIntervals = [10, 15, 20];
       if (!allowedIntervals.includes(Number(intervalReminder))) {
-        return res.status(400).json({
-          message: "Interval reminder harus 10, 15, atau 20 menit",
-        });
+        return res
+          .status(400)
+          .json({ message: "Interval reminder harus 10, 15, atau 20 menit" });
       }
       profile.intervalReminder = intervalReminder;
     }
 
     await profile.save();
 
-    // 🔹 Response sukses
     res.json({
       message: "Profile updated successfully",
       user: {
@@ -115,19 +115,14 @@ exports.updateProfile = async (req, res) => {
         pin: user.pin,
       },
       profile: {
-        tanggalLahir: profile.tanggalLahir,
-        keluhan: profile.keluhan,
-        notifHaid: profile.notifHaid,
-        notifOvulation: profile.notifOvulation,
-        intervalReminder: profile.intervalReminder,
+        tanggalLahir: profile ? profile.tanggalLahir : null,
+        keluhan: profile ? profile.keluhan : null,
       },
     });
   } catch (err) {
-    console.error("Update profile error:", err);
     res.status(500).json({ error: err.message });
   }
 };
-
 
 // exports.deleteProfile = async (req, res) => {
 //   try {
