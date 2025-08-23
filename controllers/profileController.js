@@ -49,13 +49,9 @@ exports.updateProfile = async (req, res) => {
       return res.status(404).json({ message: "User not found" });
     }
 
-    if (name) {
-      user.name = name;
-    }
+    if (name) user.name = name;
 
-    if (req.body.email) {
-      user.email = req.body.email;
-    }
+    if (req.body.email) user.email = req.body.email;
 
     if (pin) {
       if (pin.length !== 5 || isNaN(pin)) {
@@ -72,29 +68,16 @@ exports.updateProfile = async (req, res) => {
     await user.save();
 
     const profile = await Profile.findOne({ where: { user_id: userId } });
-
     if (!profile) {
       return res.status(404).json({ message: "Profile not found" });
     }
 
-    if (tanggalLahir) {
-      profile.tanggalLahir = tanggalLahir;
-    }
-
-    if (keluhan) {
-      profile.keluhan = keluhan;
-    }
-
-    if (notifHaid) {
-      profile.notifHaid = notifHaid;
-    }
-
-    if (notifOvulation) {
-      profile.notifOvulation = notifOvulation;
-    }
+    if (tanggalLahir) profile.tanggalLahir = tanggalLahir;
+    if (keluhan) profile.keluhan = keluhan;
+    if (notifHaid !== undefined) profile.notifHaid = notifHaid;
+    if (notifOvulation !== undefined) profile.notifOvulation = notifOvulation;
 
     if (intervalReminder) {
-      // Validasi biar cuma 10, 15, 20 yang boleh
       const allowedIntervals = [10, 15, 20];
       if (!allowedIntervals.includes(Number(intervalReminder))) {
         return res
@@ -106,23 +89,21 @@ exports.updateProfile = async (req, res) => {
 
     await profile.save();
 
-    res.json({
-      message: "Profile updated successfully",
-      user: {
-        id: user.id,
-        name: user.name,
-        email: user.email,
-        pin: user.pin,
-      },
-      profile: {
-        tanggalLahir: profile ? profile.tanggalLahir : null,
-        keluhan: profile ? profile.keluhan : null,
+    // 🔥 ambil data terbaru lengkap
+    const updatedProfile = await Profile.findOne({
+      where: { user_id: userId },
+      include: {
+        model: User,
+        attributes: ["id", "name", "email", "pin"],
       },
     });
+
+    res.json(updatedProfile);
   } catch (err) {
     res.status(500).json({ error: err.message });
   }
 };
+
 
 // exports.deleteProfile = async (req, res) => {
 //   try {
