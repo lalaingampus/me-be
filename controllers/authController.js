@@ -27,12 +27,61 @@ exports.register = async (req, res) => {
       tanggalLahir,
     });
 
+    // 🔑 generate OTP setelah registrasi
+    const otp = Math.floor(100000 + Math.random() * 900000).toString();
+    const otpExpires = new Date(Date.now() + 5 * 60 * 1000);
+
+    await User.update(
+      { otp_code: otp, otp_expires: otpExpires },
+      { where: { email } }
+    );
+
+    // kirim email OTP
+    const mailer = new Mail();
+    const mailOptions = {
+      from: `"Fiqha" <${process.env.EMAIL_USERNAME || "noreply@fiqha.org"}>`,
+      to: email,
+      subject: "Kode OTP - Fiqha",
+      html: `
+        <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto;">
+          <div style="background-color: #f8f9fa; padding: 20px; text-align: center;">
+            <h1 style="color: #e67e22;">Fiqha</h1>
+            <h2 style="color: #2c3e50;">Kode OTP Verifikasi</h2>
+          </div>
+          
+          <div style="padding: 30px; background-color: white;">
+            <p>Assalamu'alaikum ${email},</p>
+            <p>Berikut adalah kode OTP Anda untuk verifikasi akun:</p>
+            
+            <div style="text-align: center; margin: 30px 0;">
+              <div style="background-color: #2ecc71; color: white; 
+                          padding: 15px 30px; border-radius: 8px; 
+                          font-size: 28px; font-weight: bold; 
+                          letter-spacing: 5px; display: inline-block;">
+                ${otp}
+              </div>
+            </div>
+            
+            <p>Kode ini hanya berlaku selama <b>5 menit</b>. Jangan bagikan kepada siapapun demi keamanan akun Anda.</p>
+            
+            <p style="margin-top: 30px;">
+              Barakallahu fiikum,<br>
+              Tim Fiqha
+            </p>
+          </div>
+        </div>
+      `,
+    };
+
+    await mailer.transporter.sendMail(mailOptions);
+
+    // buat JWT
     const token = jwt.sign({ id: user.id }, process.env.JWT_SECRET, {
       expiresIn: "1d",
     });
 
     res.status(201).json({
-      message: "Registration successful",
+      message: "Registration successful, OTP telah dikirim ke email Anda",
       token,
       user: {
         id: user.id,
@@ -41,9 +90,36 @@ exports.register = async (req, res) => {
       },
     });
   } catch (err) {
+    console.error("register error:", err);
     res.status(500).json({ error: err.message });
   }
 };
+
+exports.verifyOtpAfterRegister = async (req, res) => {
+  try {
+    const { email, otp } = req.body;
+
+    const user = await User.findOne({ where: { email } });
+    if (!user) return res.status(404).json({ message: "User tidak ditemukan" });
+
+    if (String(user.otp_code) !== String(otp) || new Date(user.otp_expires).getTime() < Date.now()) {
+      return res.status(400).json({ message: "OTP tidak valid atau sudah kadaluarsa" });
+    }
+
+    // OTP valid → tandai user sudah verified
+    user.is_verified = true;
+    user.otp_code = null;
+    user.otp_expires = null;
+    await user.save();
+
+    res.json({ message: "Akun berhasil diverifikasi, silakan login" });
+  } catch (err) {
+    console.error("verifyOtpAfterRegister error:", err);
+    res.status(500).json({ message: "Terjadi kesalahan server" });
+  }
+};
+
+
 
 exports.login = async (req, res) => {
   try {
@@ -179,9 +255,6 @@ exports.sendOtpForgotPassword = async (req, res) => {
     res.status(500).json({ message: "Terjadi kesalahan server" });
   }
 };
-
-
-
 
 exports.verifyOtpAndResetPassword = async (req, res) => {
   try {

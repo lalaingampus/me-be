@@ -181,4 +181,37 @@ router.post("/forgot-password-otp", authController.sendOtpForgotPassword);
  */
 router.post("/reset-password-otp", authController.verifyOtpAndResetPassword);
 
+/**
+ * @swagger
+ * /auth/verify-otp-register:
+ *   post:
+ *     summary: Verifikasi OTP setelah registrasi
+ *     tags: [Auth]
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         application/json:
+ *           schema:
+ *             type: object
+ *             required:
+ *               - email
+ *               - otp
+ *             properties:
+ *               email:
+ *                 type: string
+ *                 example: sts@example.com
+ *               otp:
+ *                 type: string
+ *                 example: "123456"
+ *     responses:
+ *       200:
+ *         description: Akun berhasil diverifikasi
+ *       400:
+ *         description: OTP salah atau expired
+ *       404:
+ *         description: User tidak ditemukan
+ */
+router.post("/verify-otp-register", authController.verifyOtpAfterRegister);
+
+
 module.exports = router;
