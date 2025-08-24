@@ -25,13 +25,13 @@ const auth = require("../middleware/auth");
  *           schema:
  *             type: object
  *             required:
- *               - average_duration
- *               - average_cycle
+ *               - avg_period_duration
+ *               - avg_cycle_length
  *             properties:
- *               average_duration:
+ *               avg_period_duration:
  *                 type: integer
  *                 example: 5
- *               average_cycle:
+ *               avg_cycle_length:
  *                 type: integer
  *                 example: 28
  *     responses:
