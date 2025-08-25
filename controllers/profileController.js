@@ -1,4 +1,4 @@
-const { Profile, User } = require("../models");
+const { Profile, User, MenstrualTracker} = require("../models");
 const bcrypt = require("bcrypt");
 const jwt = require("jsonwebtoken");
 
@@ -6,7 +6,7 @@ exports.getProfile = async (req, res) => {
   try {
     const { userId } = req.params;
 
-    if (req.user.id !== parseInt(userId)) {
+    if (req.user.id !== parseInt(userId, 10)) {
       return res
         .status(403)
         .json({ message: "You are not authorized to access this profile" });
@@ -14,19 +14,28 @@ exports.getProfile = async (req, res) => {
 
     const profile = await Profile.findOne({
       where: { user_id: userId },
-      include: {
-        model: User,
-        attributes: ["name", "email", "pin"],
-      },
+      include: [
+        {
+          model: User,
+          attributes: ["name", "email", "pin"],
+          include: [
+            {
+              model: MenstrualTracker,
+              attributes: ["avg_period_duration", "avg_cycle_length"],
+            },
+          ],
+        },
+      ],
     });
 
     if (!profile) {
       return res.status(404).json({ message: "Profile not found" });
     }
 
-    res.json(profile);
+    return res.json(profile);
   } catch (err) {
-    res.status(500).json({ error: err.message });
+    console.error("Error getProfile:", err);
+    return res.status(500).json({ message: "Internal server error" });
   }
 };
 
