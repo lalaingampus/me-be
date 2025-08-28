@@ -23,3 +23,32 @@ exports.addHistory = async (req, res) => {
   });
   res.json(history);
 };
+
+// GET - Get all histories for the logged-in user
+exports.getHistories = async (req, res) => {
+  try {
+    const histories = await MenstrualHistory.findAll({
+      where: { user_id: req.user.id },
+      order: [['date', 'DESC'], ['time', 'DESC']]
+    });
+    res.json(histories);
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+};
+
+// GET - Get a single history by ID
+exports.getHistoryById = async (req, res) => {
+  try {
+    const history = await MenstrualHistory.findOne({
+      where: {
+        id: req.params.id,
+        user_id: req.user.id
+      }
+    });
+    if (!history) return res.status(404).json({ message: 'History not found' });
+    res.json(history);
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+};
