@@ -18,7 +18,7 @@ const swaggerOptions = {
       description: "API Dokumentasi FiQha App",
     },
     servers: [
-      { url: "http://localhost:3000" }
+      { url: "https://fiqha-be-production.up.railway.app" }
     ],
     components: {
       securitySchemes: {
