@@ -13,8 +13,13 @@ class MailGmail {
 
   async sendMail(to, subject, message) {
     const raw = Buffer.from(
-      `To: ${to}\nSubject: ${subject}\n\n${message}`
-    ).toString("base64")
+      `From: "Fiqha" <${process.env.EMAIL_USERNAME}>\r\n` +
+        `To: ${to}\r\n` +
+        `Subject: ${subject}\r\n` +
+        `Content-Type: text/html; charset=UTF-8\r\n\r\n` +
+        `${message}`
+    )
+      .toString("base64")
       .replace(/\+/g, "-")
       .replace(/\//g, "_")
       .replace(/=+$/, "");
