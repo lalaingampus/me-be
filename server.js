@@ -18,8 +18,9 @@ const swaggerOptions = {
       description: "API Dokumentasi FiQha App",
     },
     servers: [
-      { url: "http://localhost:3000" }
+      { url: "https://fiqha-be-production.up.railway.app" }, // server deploy
     ],
+
     components: {
       securitySchemes: {
         bearerAuth: {
@@ -27,18 +28,18 @@ const swaggerOptions = {
           scheme: "bearer",
           bearerFormat: "JWT",
           description: "Masukkan token JWT dengan format: Bearer <token>",
-        }
-      }
-    }
+        },
+      },
+    },
   },
-  apis: ["./routes/*.js"]
+  apis: ["./routes/*.js"],
 };
 const swaggerDocs = swaggerJsDoc(swaggerOptions);
 app.use("/api-docs", swaggerUi.serve, swaggerUi.setup(swaggerDocs));
 
 app.use("/auth", require("./routes/auth"));
 app.use("/menstrual", require("./routes/menstrual"));
-app.use('/profile', require("./routes/profile"));
+app.use("/profile", require("./routes/profile"));
 // app.use("/users", require("./routes/user"));
 
 sequelize.authenticate().then(() => console.log("DB connected"));
