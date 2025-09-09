@@ -222,52 +222,39 @@ exports.sendOtpForgotPassword = async (req, res) => {
     });
     console.log("✅ OTP tersimpan:", updatedUser.toJSON());
 
-    // kirim email OTP
-    // const mailer = new Mail();
+    // kirim email menggunakan Gmail API
     const mailer = new MailGmail(process.env.GOOGLE_REFRESH_TOKEN);
-    const mailOptions = {
-      from: `"Fiqha" <${process.env.EMAIL_USERNAME || "noreply@fiqha.org"}>`,
-      to: email,
-      subject: "Kode OTP - Fiqha",
-      html: `
-        <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto;">
-          <div style="background-color: #f8f9fa; padding: 20px; text-align: center;">
-            <h1 style="color: #e67e22;">Fiqha</h1>
-            <h2 style="color: #2c3e50;">Kode OTP Verifikasi</h2>
-          </div>
-          
-          <div style="padding: 30px; background-color: white;">
-            <p>Assalamu'alaikum ${email},</p>
-            <p>Berikut adalah kode OTP Anda untuk verifikasi / reset password:</p>
-            
-            <div style="text-align: center; margin: 30px 0;">
-              <div style="background-color: #2ecc71; color: white; 
-                          padding: 15px 30px; border-radius: 8px; 
-                          font-size: 28px; font-weight: bold; 
-                          letter-spacing: 5px; display: inline-block;">
-                ${otp}
-              </div>
-            </div>
-            
-            <p>Kode ini hanya berlaku selama <b>2 menit</b>. Jangan bagikan kepada siapapun demi keamanan akun Anda.</p>
-            
-            <p style="margin-top: 30px;">
-              Barakallahu fiikum,<br>
-              Tim Fiqha
-            </p>
-          </div>
-          
-          <div style="background-color: #f8f9fa; padding: 20px; text-align: center; font-size: 12px; color: #7f8c8d;">
-            <p>© 2025 Fiqha. Semua hak dilindungi.</p>
-            <p>Email ini dikirim otomatis, mohon tidak membalas email ini.</p>
-          </div>
+    await mailer.sendMail(email, "Kode OTP - Fiqha", `
+      <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto;">
+        <div style="background-color: #f8f9fa; padding: 20px; text-align: center;">
+          <h1 style="color: #e67e22;">Fiqha</h1>
+          <h2 style="color: #2c3e50;">Kode OTP Verifikasi</h2>
         </div>
-      `,
-    };
+        <div style="padding: 30px; background-color: white;">
+          <p>Assalamu'alaikum ${email},</p>
+          <p>Berikut adalah kode OTP Anda untuk verifikasi / reset password:</p>
+          <div style="text-align: center; margin: 30px 0;">
+            <div style="background-color: #2ecc71; color: white; 
+                        padding: 15px 30px; border-radius: 8px; 
+                        font-size: 28px; font-weight: bold; 
+                        letter-spacing: 5px; display: inline-block;">
+              ${otp}
+            </div>
+          </div>
+          <p>Kode ini hanya berlaku selama <b>2 menit</b>. Jangan bagikan kepada siapapun demi keamanan akun Anda.</p>
+          <p style="margin-top: 30px;">
+            Barakallahu fiikum,<br>
+            Tim Fiqha
+          </p>
+        </div>
+        <div style="background-color: #f8f9fa; padding: 20px; text-align: center; font-size: 12px; color: #7f8c8d;">
+          <p>© 2025 Fiqha. Semua hak dilindungi.</p>
+          <p>Email ini dikirim otomatis, mohon tidak membalas email ini.</p>
+        </div>
+      </div>
+    `);
 
-    // kirim email
-    let info = await mailer.transporter.sendMail(mailOptions);
-    console.log("📧 Email terkirim:", info.messageId);
+    console.log("📧 Email terkirim via Gmail API");
 
     res.json({ message: "Kode OTP sudah dikirim ke email Anda." });
   } catch (err) {
