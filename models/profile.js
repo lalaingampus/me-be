@@ -40,6 +40,11 @@ module.exports = (sequelize, DataTypes) => {
         allowNull: true,
         comment: "Interval pengingat dalam menit (contoh: 10, 15, 20)",
       },
+      lastPeriodDate: {
+        type: DataTypes.DATEONLY,
+        allowNull: true,
+        comment: "Tanggal pertama haid terakhir user",
+      },
     },
     {
       sequelize,
