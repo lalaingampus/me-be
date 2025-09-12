@@ -50,6 +50,7 @@ exports.updateProfile = async (req, res) => {
     intervalReminder,
     notifHaid,
     notifOvulation,
+    lastPeriodDate
   } = req.body;
 
   try {
@@ -85,6 +86,8 @@ exports.updateProfile = async (req, res) => {
     if (keluhan) profile.keluhan = keluhan;
     if (notifHaid !== undefined) profile.notifHaid = notifHaid;
     if (notifOvulation !== undefined) profile.notifOvulation = notifOvulation;
+
+    if (lastPeriodDate !== undefined) profile.lastPeriodDate = lastPeriodDate;
 
     if (intervalReminder) {
       const allowedIntervals = [10, 15, 20];
