@@ -10,6 +10,18 @@ exports.setTracker = async (req, res) => {
   res.json(tracker);
 };
 
+exports.getTracker = async (req, res) => {
+  try {
+    const tracker = await MenstrualTracker.findOne({
+      where: { user_id: req.user.id },
+    });
+    if (!tracker) return res.status(404).json({ message: 'Tracker not found' });
+    res.json(tracker);
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+};
+
 exports.addHistory = async (req, res) => {
   const { date, time, flow_level, symptoms, mood, notes } = req.body;
   const history = await MenstrualHistory.create({
