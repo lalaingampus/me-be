@@ -45,6 +45,11 @@ module.exports = (sequelize, DataTypes) => {
         allowNull: true,
         comment: "Tanggal pertama haid terakhir user",
       },
+      lastPeriodEndDate: {
+        type: DataTypes.DATEONLY,
+        allowNull: true,
+        comment: "Tanggal selesai haid terakhir (end date)",
+      },
     },
     {
       sequelize,

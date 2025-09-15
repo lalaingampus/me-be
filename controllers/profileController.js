@@ -50,7 +50,8 @@ exports.updateProfile = async (req, res) => {
     intervalReminder,
     notifHaid,
     notifOvulation,
-    lastPeriodDate
+    lastPeriodDate,
+    lastPeriodEndDate
   } = req.body;
 
   try {
@@ -88,6 +89,8 @@ exports.updateProfile = async (req, res) => {
     if (notifOvulation !== undefined) profile.notifOvulation = notifOvulation;
 
     if (lastPeriodDate !== undefined) profile.lastPeriodDate = lastPeriodDate;
+
+    if (lastPeriodEndDate !== undefined) profile.lastPeriodEndDate = lastPeriodEndDate;
 
     if (intervalReminder) {
       const allowedIntervals = [10, 15, 20];
